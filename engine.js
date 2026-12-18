@@ -42,14 +42,22 @@
         legs: 0, darts: 0, points: 0, markCount: 0, high: 0, n180: 0, bestOut: 0
       })),
       leg: 0, turn: 0, visit: [], visitTotal: 0, visitStart: cfg.start || 0,
-      over: false, winner: null, event: null
+      over: false, winner: null, event: null,
+      log: []   // one entry per finished visit, oldest first
     };
     s.players.forEach(p => resetLeg(cfg, p));
     return s;
   }
 
+  function logVisit(cfg, s, bust) {
+    const p = s.players[s.turn];
+    s.log.push({ leg: s.leg, player: s.turn, darts: s.visit, total: bust ? 0 : s.visitTotal, bust,
+      after: cfg.type === 'clock' ? p.target : p.score });
+  }
+
   function endVisit(cfg, s, bust) {
     const p = s.players[s.turn];
+    logVisit(cfg, s, bust);
     p.last = { darts: s.visit, total: bust ? 0 : s.visitTotal, bust };
     if (!bust) {
       p.high = Math.max(p.high, s.visitTotal);
@@ -70,6 +78,8 @@
 
   function winLeg(cfg, s, w) {
     const thrower = s.players[s.turn];
+    logVisit(cfg, s, false);
+    s.log[s.log.length - 1].won = w === s.turn;
     thrower.high = Math.max(thrower.high, s.visitTotal);
     const p = s.players[w];
     if (cfg.type === 'x01') p.bestOut = Math.max(p.bestOut, s.visitStart);

@@ -1,6 +1,6 @@
 /* Makes Chalker open without a connection. Files come from the saved copy first,
    and are refreshed in the background, so updates appear the next time you open it. */
-const CACHE = 'chalker-2';
+const CACHE = 'chalker-3';
 const FILES = ['./', 'index.html', 'style.css', 'engine.js', 'rules.js', 'app.js', 'manifest.webmanifest',
   'font-score.woff2', 'font-text.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 

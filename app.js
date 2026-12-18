@@ -326,8 +326,35 @@
     }));
   }
 
+  /* Every visit so far, newest round first */
+  function history(s) {
+    const c = S.game.cfg, n = c.players.length, legs = [];
+    s.log.forEach(v => (legs[v.leg] = legs[v.leg] || []).push(v));
+    const cell = v => {
+      if (!v) return h('td', {});
+      const darts = v.darts.map(E.dartName).join(' ');
+      if (c.type === 'x01') return h('td', { class: v.bust ? 'bust' : null }, h('b', {}, v.bust ? 'Bust' : String(v.total)),
+        h('span', {}, v.won ? 'Finished' : v.after + ' left'), n <= 3 && h('small', {}, darts));
+      return h('td', {}, h('b', { class: 'darts' }, darts), h('span', {}, v.won ? 'Finished'
+        : c.type === 'clock' ? 'On ' + (v.after === E.CLOCK_BULL ? 'bull' : v.after)
+        : c.variant === 'none' ? '' : plural(v.after, 'point')));
+    };
+    return [h('h2', {}, 'Score history'),
+      !legs.length && h('p', { class: 'note' }, 'Each turn is listed here once it is finished.'),
+      ...legs.map((visits, leg) => {
+        const rounds = [];
+        visits.forEach((v, i) => { (rounds[Math.floor(i / n)] = rounds[Math.floor(i / n)] || [])[v.player] = v; });
+        return [c.legs > 1 && h('h3', {}, 'Leg ' + (leg + 1)),
+          h('div', { class: 'table-wrap' }, h('table', { class: 'log', style: n > 3 ? 'min-width:' + (58 + n * 86) + 'px' : null },
+            h('thead', {}, h('tr', {}, h('th', { scope: 'col', class: 'round' }, 'Turn'), c.players.map(p => h('th', { scope: 'col' }, nameOf(p))))),
+            h('tbody', {}, rounds.map((r, i) => h('tr', {}, h('th', { scope: 'row', class: 'round' }, String(i + 1)),
+              c.players.map((_, k) => cell(r[k])))).reverse())))];
+      }).reverse()].flat(Infinity).filter(Boolean);
+  }
+
   function updateGame(s = live()) {
     const c = S.game.cfg;
+    ui.history.replaceChildren(...history(s));
     ui.board.replaceChildren(scoreboard(s));
     const on = ui.board.querySelector('.on');
     if (on && on.offsetParent) {   // keep whoever is throwing in view, without moving the page
@@ -367,10 +394,11 @@
     const c = S.game.cfg, detail = gameDetail(c);
     ui = { board: h('div', { class: 'scoreboard' }), visit: h('div', { class: 'visit', 'aria-label': 'This visit' }),
       hint: h('p', { class: 'hint' }), undo: h('button', { class: 'btn quiet', onclick: undo }, 'Undo'),
+      history: h('section', { class: 'history', 'aria-label': 'Score history' }),
       pad: S.input === 'keys' ? makeKeys(throwDart) : makeBoard(throwDart) };
     const swap = h('button', { class: 'link', onclick: () => { S.input = S.input === 'keys' ? 'board' : 'keys'; save(); render(); } },
       S.input === 'keys' ? 'Use board' : 'Use keys');
-    return h('div', { class: 'game ' + c.type },
+    return h('div', {}, h('div', { class: 'game ' + c.type },
       h('header', { class: 'game-head' },
         h('button', { class: 'link', onclick: () => go('play') }, 'Leave'),
         h('h1', {}, gameTitle(c), detail && h('small', {}, detail)),
@@ -379,7 +407,7 @@
       h('div', { class: 'throwing' },
         h('div', { class: 'strip' }, ui.hint, swap),
         h('div', { class: 'strip' }, ui.visit, h('button', { class: 'btn quiet', onclick: () => throwDart([0, 1]) }, 'Miss'), ui.undo),
-        h('div', { class: 'pad-wrap' }, ui.pad)));
+        h('div', { class: 'pad-wrap' }, ui.pad))), ui.history);
   }
 
   function resultScreen(s) {
@@ -399,7 +427,8 @@
       h('button', { class: 'btn main wide', onclick: () => startGame({ ...c, players: order }) }, 'Play again'),
       !solo && h('p', { class: 'note' }, nameOf(order[0]) + ' throws first next time.'),
       h('button', { class: 'btn quiet wide', onclick: () => go('play') }, 'Change game or players'),
-      h('button', { class: 'btn quiet wide', onclick: undo }, 'Undo last dart'));
+      h('button', { class: 'btn quiet wide', onclick: undo }, 'Undo last dart'),
+      h('section', { class: 'history' }, history(s)));
   }
 
   /* ---------- play (setup) screen ---------- */
