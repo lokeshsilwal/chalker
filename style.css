@@ -53,7 +53,7 @@ button { touch-action: manipulation; cursor: pointer; background: none; border: 
 .resume span { display: block; overflow-wrap: anywhere; }
 .picks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0 8px; }
 .pick { border: 1px solid var(--wall-line); background: var(--wall-deep); border-radius: 6px; font-family: Score, Text, sans-serif; font-weight: 800; }
-.pick.num { grid-column: span 2; font-size: 54px; line-height: 1; padding: 10px 0 8px; }
+.pick.big { grid-column: span 2; font-size: 54px; line-height: 1; padding: 10px 0 8px; }
 .pick.word { grid-column: span 3; font-size: 26px; line-height: 1; min-height: 56px; }
 [aria-pressed=true].pick, .seg-ctl [aria-pressed=true], .chip[aria-pressed=true], .mod[aria-pressed=true] { background: var(--sisal); color: var(--ink); border-color: var(--sisal); }
 .opt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--wall-line); }
@@ -122,8 +122,8 @@ table { border-collapse: collapse; }
 .surround { fill: #17130e; }
 .seg { stroke: #b9b6a6; stroke-width: 1.4; touch-action: manipulation; cursor: pointer; }
 .seg.black { fill: #231d16; } .seg.sisal { fill: var(--sisal); } .seg.red { fill: var(--red); } .seg.green { fill: var(--green); }
-.num { font: 700 23px Score, sans-serif; fill: var(--chalk); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.seg.off { opacity: .22; } .num.off { opacity: .35; }
+.board .num { font: 700 23px Score, sans-serif; fill: var(--chalk); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.seg.off { opacity: .22; } .board .num.off { opacity: .35; }
 .aim { fill: none; stroke: #fff; stroke-width: 5; stroke-linejoin: round; pointer-events: none; }
 .seg.hit { animation: hit .35s; }
 @keyframes hit { 0%, 45% { fill: #fff; } }

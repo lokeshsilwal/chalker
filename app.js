@@ -444,7 +444,7 @@
         h('b', {}, 'Resume ' + gameTitle(S.game.cfg)),
         h('span', {}, S.game.cfg.players.map((p, i) => nameOf(p) + (S.game.cfg.type === 'x01' ? ' ' + s.players[i].score : '')).join(', '))),
       h('section', {}, h('h2', {}, 'Game'),
-        h('div', { class: 'picks' }, pick('301', '301', 'num'), pick('501', '501', 'num'), pick('701', '701', 'num'),
+        h('div', { class: 'picks' }, pick('301', '301', 'big'), pick('501', '501', 'big'), pick('701', '701', 'big'),
           pick('cricket', 'Cricket', 'word'), pick('clock', 'Around the clock', 'word')),
         o.game === 'cricket' ? choice('Scoring', [['standard', 'Standard'], ['cutthroat', 'Cut-throat'], ['none', 'No points']], o.variant, set('variant'))
           : o.game === 'clock' ? choice('Doubles and trebles', [[false, 'Move one'], [true, 'Skip ahead']], o.skip, set('skip'))
